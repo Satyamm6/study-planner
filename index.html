@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Planner</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    nav {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .flash-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .flash {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .focus-card {
+      border-left: 4px solid var(--accent);
+    }
+
+    .focus-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.1rem;
+    }
+
+    form.inline {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    input, select, button {
+      font: inherit;
+      padding: 0.55rem 0.75rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    input, select {
+      background: #fff;
+      flex: 1 1 140px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    ul.items {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Study Planner</a>
+    <nav>
+      <a class="active" href="/">Dashboard</a>
+      {% if session.get("user_id") %}
+        <a href="/logout">Log out</a>
+      {% else %}
+        <a href="/login">Log in</a>
+        <a href="/register">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for message in messages %}
+            <li class="flash">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card focus-card">
+      <div class="stat-label">What should I study today?</div>
+      {% if next_task %}
+        <div class="focus-title">{{ next_task.title }}</div>
+        <div class="meta">
+          {{ next_task.subject_name }}
+          {% if next_task.deadline %} · Nearest deadline: {{ next_task.deadline }}{% else %} · No deadline set{% endif %}
+        </div>
+      {% else %}
+        <p class="empty">All caught up — no unfinished tasks left.</p>
+      {% endif %}
+    </section>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">Subjects</div>
+        <div class="stat-value">{{ subjects | length if subjects is defined else 0 }}</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Open Tasks</div>
+        <div class="stat-value">
+          {% if tasks is defined %}
+            {{ tasks | selectattr("done", "equalto", 0) | list | length }}
+          {% else %}
+            0
+          {% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Study Minutes</div>
+        <div class="stat-value">
+          {% if sessions is defined %}
+            {{ sessions | sum(attribute="minutes") }}
+          {% else %}
+            0
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Subjects</h2>
+        <!-- Code from Claude (AI) -->
+        <form class="inline" action="/subjects" method="post">
+          <input type="text" name="name" placeholder="New subject (e.g. CS50)" required>
+          <button type="submit">Add</button>
+        </form>
+        <ul class="items">
+          {% for subject in subjects %}
+            <li class="item">{{ subject["name"] }}</li>
+          {% else %}
+            <li class="empty">No subjects yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Tasks</h2>
+        <form class="inline" action="/tasks" method="post">
+          <select name="subject_id" required>
+            <option value="" disabled selected>Subject</option>
+            {% for subject in subjects or [] %}
+              <option value="{{ subject.id }}">{{ subject.name }}</option>
+            {% endfor %}
+          </select>
+          <input type="text" name="title" placeholder="Task title" required>
+          <input type="date" name="deadline">
+          <button type="submit">Add</button>
+        </form>
+        {% if tasks %}
+          <ul class="items">
+            {% for task in tasks %}
+              <li class="item">
+                <div>
+                  <div class="{% if task.done %}done{% endif %}">{{ task.title }}</div>
+                  <div class="meta">
+                    {{ task.subject_name or "" }}
+                    {% if task.deadline %} · Due {{ task.deadline }}{% endif %}
+                  </div>
+                </div>
+                <form action="/tasks/{{ task.id }}/toggle" method="post" style="margin:0;">
+                  <button type="submit">{{ "Undo" if task.done else "Done" }}</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">No tasks yet.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Study Sessions</h2>
+      <form class="inline" action="/sessions" method="post">
+        <select name="subject_id" required>
+          <option value="" disabled selected>Subject</option>
+          {% for subject in subjects or [] %}
+            <option value="{{ subject.id }}">{{ subject.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="date" name="date" required>
+        <input type="number" name="minutes" min="1" placeholder="Minutes" required>
+        <button type="submit">Log</button>
+      </form>
+      {% if sessions %}
+        <ul class="items">
+          {% for s in sessions %}
+            <li class="item">
+              <span><strong>{{ s.subject_name or "Subject" }}</strong> · {{ s.date }}</span>
+              <span class="meta">{{ s.minutes }} min</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No sessions logged yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
